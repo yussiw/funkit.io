@@ -1,0 +1,78 @@
+name: Android build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Funkit for Android
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: "4.3.7"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and NDK
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018"
+
+      - name: Install Haxe libraries
+        run: |
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+
+          # Use the current hxcpp development branch to avoid the known
+          # Android startup issue in older hxcpp releases.
+          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
+          haxelib install flixel
+
+          haxelib run lime setup -alias -y
+
+      - name: Configure Lime for Android
+        shell: bash
+        run: |
+          NDK_PATH="$ANDROID_HOME/ndk/27.2.12479018"
+
+          test -d "$ANDROID_HOME"
+          test -d "$NDK_PATH"
+
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$NDK_PATH"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Build debug APK
+        run: haxelib run lime build android -debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: funkit-android-debug
+          path: export/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
