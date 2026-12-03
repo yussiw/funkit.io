@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project>
+    <app
+        title="funkit.io"
+        file="Funkit"
+        main="Main"
+        version="0.1.0"
+        company="they"
+        package="app.they.funkit"
+    />
+
+    <window
+        width="0"
+        height="0"
+        fps="60"
+        background="#101010"
+        orientation="landscape"
+    />
+
+    <android
+        target-sdk-version="36"
+        minimum-sdk-version="23"
+    />
+
+    <source path="source" />
+    <assets path="assets" />
+
+    <haxelib name="flixel" />
+</project>
