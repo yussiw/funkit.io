@@ -30,11 +30,10 @@ jobs:
           haxe-version: "4.3.7"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install Android platform and NDK
         run: |
-          yes | sdkmanager --licenses
           sdkmanager \
             "platform-tools" \
             "platforms;android-36" \
