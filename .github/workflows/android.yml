@@ -35,14 +35,18 @@ jobs:
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
-            "ndk;27.2.12479018"
+            "ndk;25.2.9519653"
 
-      - name: Install stable Haxe libraries
+      - name: Install Haxe libraries
         run: |
           mkdir -p "$HOME/haxelib"
           haxelib setup "$HOME/haxelib"
 
-          haxelib install hxcpp
+          curl --fail --location \
+            --output ../hxcpp-4.3.45.zip \
+            https://github.com/HaxeFoundation/hxcpp/releases/download/v4.3.45/hxcpp-4.3.45.zip
+          haxelib install ../hxcpp-4.3.45.zip --quiet
+
           haxelib install lime
           haxelib install flixel
 
@@ -50,7 +54,7 @@ jobs:
 
       - name: Configure Lime for Android
         run: |
-          NDK_PATH="$ANDROID_HOME/ndk/27.2.12479018"
+          NDK_PATH="$ANDROID_HOME/ndk/25.2.9519653"
 
           test -d "$ANDROID_HOME"
           test -d "$NDK_PATH"
