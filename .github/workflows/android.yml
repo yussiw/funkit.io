@@ -15,46 +15,44 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: "4.3.6"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Haxe
-        uses: krdlab/setup-haxe@v2
-        with:
-          haxe-version: "4.3.7"
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
+
+      - name: Set up Android NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r21e
 
       - name: Install Android SDK components
         run: |
           sdkmanager \
             "platform-tools" \
             "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;25.2.9519653"
+            "build-tools;36.0.0"
 
-      - name: Install Haxe libraries
+      - name: Install pinned Haxe libraries
         run: |
-          mkdir -p "$HOME/haxelib"
           haxelib setup "$HOME/haxelib"
-
-          curl --fail --location \
-            --output ../hxcpp-4.3.45.zip \
-            https://github.com/HaxeFoundation/hxcpp/releases/download/v4.3.45/hxcpp-4.3.45.zip
-          haxelib install ../hxcpp-4.3.45.zip --quiet
-
-          haxelib install lime
-          haxelib install flixel
-
-          haxelib run lime setup -alias -y
+          haxelib install lime 8.1.2 --quiet
+          haxelib install openfl 9.3.3 --quiet
+          haxelib install flixel 5.6.1 --quiet
+          haxelib run lime setup -y
 
       - name: Configure Lime for Android
         run: |
-          NDK_PATH="$ANDROID_HOME/ndk/25.2.9519653"
+          NDK_PATH="${{ steps.ndk.outputs.ndk-path }}"
 
           test -d "$ANDROID_HOME"
           test -d "$NDK_PATH"
