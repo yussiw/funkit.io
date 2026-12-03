@@ -71,9 +71,11 @@ jobs:
         id: apk
         shell: bash
         run: |
-          APK_PATH="$(find export -type f -name '*.apk' -print -quit)"
+          APK_PATH="$(find . -type f -name '*.apk' -not -path './.git/*' -print -quit)"
           if [ -z "$APK_PATH" ]; then
-            echo "Nenhum APK foi encontrado em export/."
+            echo "Nenhum APK foi encontrado no workspace."
+            echo "Diretórios gerados pelo build:"
+            find . -maxdepth 5 -type d | sort | tail -100
             exit 1
           fi
           echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
