@@ -18,7 +18,7 @@
     />
 
     <android
-        target-sdk-version="36"
+        target-sdk-version="34"
         minimum-sdk-version="23"
     />
 
