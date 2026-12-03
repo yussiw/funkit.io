@@ -1,0 +1,21 @@
+# Haxe / Haxelib
+.haxelib/
+.haxelib-cache/
+.haxelib.lock
+export/
+bin/
+obj/
+*.hl
+*.n
+
+# Android / Gradle
+.gradle/
+local.properties
+*.jks
+*.keystore
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
