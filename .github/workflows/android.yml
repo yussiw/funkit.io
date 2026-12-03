@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -29,7 +29,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install Android platform and NDK
+      - name: Install Android SDK components
         run: |
           sdkmanager \
             "platform-tools" \
@@ -37,20 +37,18 @@ jobs:
             "build-tools;36.0.0" \
             "ndk;27.2.12479018"
 
-      - name: Install Haxe libraries
+      - name: Install stable Haxe libraries
         run: |
           mkdir -p "$HOME/haxelib"
           haxelib setup "$HOME/haxelib"
 
-          # Use the current hxcpp development branch to avoid the known
-          # Android startup issue in older hxcpp releases.
-          haxelib git hxcpp https://github.com/HaxeFoundation/hxcpp.git
+          haxelib install hxcpp
+          haxelib install lime
           haxelib install flixel
 
           haxelib run lime setup -alias -y
 
       - name: Configure Lime for Android
-        shell: bash
         run: |
           NDK_PATH="$ANDROID_HOME/ndk/27.2.12479018"
 
@@ -65,10 +63,23 @@ jobs:
       - name: Build debug APK
         run: haxelib run lime build android -debug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: funkit-android-debug
-          path: export/**/*.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Locate APK
+        id: apk
+        shell: bash
+        run: |
+          APK_PATH="$(find export -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "Nenhum APK foi encontrado em export/."
+            exit 1
+          fi
+          echo "path=$APK_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Replace previous GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest "${{ steps.apk.outputs.path }}" \
+            --target "$GITHUB_SHA" \
+            --title "Funkit - Latest Android build" \
+            --notes "APK de teste mais recente da Funkit. Esta release substitui a compilação anterior."
