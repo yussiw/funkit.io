@@ -22,8 +22,18 @@
         minimum-sdk-version="23"
     />
 
+    <!-- ABIs explícitas (mesmas da Poop Engine): evita o Lime empacotar arquiteturas extras -->
+    <architecture name="arm64" if="android" />
+    <architecture name="armv7" if="android" />
+
     <source path="source" />
     <assets path="assets" />
 
     <haxelib name="flixel" />
+
+    <!-- Otimizações de release (mesmas da Poop Engine) -->
+    <haxedef name="FLX_NO_DEBUG" unless="debug" />
+    <haxedef name="FLX_NO_FOCUS_LOST_SCREEN" />
+    <haxedef name="FLX_NO_SOUND_TRAY" if="mobile" />
+    <haxedef name="analyzer-optimize" unless="debug" />
 </project>
