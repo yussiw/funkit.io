@@ -3,7 +3,7 @@ package states;
 import flixel.FlxState;
 import flixel.FlxG;
 import flixel.util.FlxColor;
-import flixel.FlxSprite;m
+import flixel.FlxSprite;
 import openfl.utils.Assets;
 import openfl.utils.AssetType;
 
