@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <project>
     <app
-        title="funkit.io"
+        title="Funkit"
         file="Funkit"
         main="Main"
-        version="0.1.0"
+        version="0.1.2"
         company="they"
         package="app.they.funkit"
     />
